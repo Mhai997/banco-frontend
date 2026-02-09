@@ -1,0 +1,88 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>Clientes</h2>
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      Nuevo
+    </button>
+  </div>
+
+  <app-validation-message
+    [show]="!!errorMessage"
+    [message]="errorMessage"
+    type="error">
+  </app-validation-message>
+
+  <app-validation-message
+    [show]="!!successMessage"
+    [message]="successMessage"
+    type="success">
+  </app-validation-message>
+
+  <div class="search-container">
+    <app-search-box
+      placeholder="Buscar cliente por nombre, identificación o teléfono..."
+      (searchChange)="onSearch($event)">
+    </app-search-box>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Género</th>
+          <th>Edad</th>
+          <th>Identificación</th>
+          <th>Dirección</th>
+          <th>Teléfono</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let cliente of filteredClientes" class="fade-in">
+          <td>{{ cliente.nombre }}</td>
+          <td>{{ cliente.genero }}</td>
+          <td>{{ cliente.edad }}</td>
+          <td>{{ cliente.identificacion }}</td>
+          <td>{{ cliente.direccion }}</td>
+          <td>{{ cliente.telefono }}</td>
+          <td>
+            <span class="badge" [class.active]="cliente.estado" [class.inactive]="!cliente.estado">
+              {{ cliente.estado ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-sm btn-secondary" (click)="openEditModal(cliente)" title="Editar">
+                ✏️
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deleteCliente(cliente.id)" title="Eliminar">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filteredClientes.length === 0 && !isLoading">
+          <td colspan="8" class="text-center">
+            {{ searchTerm ? 'No se encontraron resultados' : 'No hay clientes registrados' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-loading-spinner [show]="isLoading" message="Cargando clientes..."></app-loading-spinner>
+</div>
+
+<app-modal 
+  [isOpen]="isModalOpen" 
+  [title]="selectedCliente ? 'Editar Cliente' : 'Nuevo Cliente'"
+  (closeModal)="closeModal()"
+  size="medium">
+  <app-cliente-form
+    [cliente]="selectedCliente"
+    (saved)="onClienteSaved()"
+    (cancelled)="closeModal()">
+  </app-cliente-form>
+</app-modal>

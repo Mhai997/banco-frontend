@@ -1,0 +1,11 @@
+<div *ngIf="show" class="validation-message" [class]="type">
+  <span class="icon">
+    <ng-container [ngSwitch]="type">
+      <span *ngSwitchCase="'error'">⚠</span>
+      <span *ngSwitchCase="'success'">✓</span>
+      <span *ngSwitchCase="'warning'">⚠</span>
+      <span *ngSwitchCase="'info'">ℹ</span>
+    </ng-container>
+  </span>
+  <span class="message-text">{{ message }}</span>
+</div>

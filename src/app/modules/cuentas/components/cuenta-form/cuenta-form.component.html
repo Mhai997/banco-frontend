@@ -1,0 +1,81 @@
+<form [formGroup]="cuentaForm" (ngSubmit)="onSubmit()" class="form-container">
+  <app-validation-message
+    [show]="!!errorMessage"
+    [message]="errorMessage"
+    type="error">
+  </app-validation-message>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="numeroCuenta">Número de Cuenta *</label>
+      <input
+        type="text"
+        id="numeroCuenta"
+        formControlName="numeroCuenta"
+        class="form-control"
+        [class.error]="getFieldError('numeroCuenta')"
+      />
+      <span class="error-message" *ngIf="getFieldError('numeroCuenta')">
+        {{ getFieldError('numeroCuenta') }}
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label for="tipoCuenta">Tipo de Cuenta *</label>
+      <select id="tipoCuenta" formControlName="tipoCuenta" class="form-control" [class.error]="getFieldError('tipoCuenta')">
+        <option value="">Seleccione...</option>
+        <option value="Ahorros">Ahorros</option>
+        <option value="Corriente">Corriente</option>
+      </select>
+      <span class="error-message" *ngIf="getFieldError('tipoCuenta')">
+        {{ getFieldError('tipoCuenta') }}
+      </span>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="saldoInicial">Saldo Inicial *</label>
+      <input
+        type="number"
+        id="saldoInicial"
+        formControlName="saldoInicial"
+        class="form-control"
+        [class.error]="getFieldError('saldoInicial')"
+        step="0.01"
+      />
+      <span class="error-message" *ngIf="getFieldError('saldoInicial')">
+        {{ getFieldError('saldoInicial') }}
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label for="clienteId">Cliente *</label>
+      <select id="clienteId" formControlName="clienteId" class="form-control" [class.error]="getFieldError('clienteId')">
+        <option value="">Seleccione un cliente...</option>
+        <option *ngFor="let cliente of clientes" [value]="cliente.id">
+          {{ cliente.nombre }} - {{ cliente.identificacion }}
+        </option>
+      </select>
+      <span class="error-message" *ngIf="getFieldError('clienteId')">
+        {{ getFieldError('clienteId') }}
+      </span>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="checkbox-label">
+      <input type="checkbox" formControlName="estado" />
+      <span>Activa</span>
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="isSubmitting">
+      Cancelar
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+      {{ isSubmitting ? 'Guardando...' : 'Guardar' }}
+    </button>
+  </div>
+</form>

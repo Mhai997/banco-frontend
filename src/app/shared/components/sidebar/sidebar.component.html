@@ -1,0 +1,12 @@
+<aside class="sidebar">
+  <nav class="sidebar-nav">
+    <a 
+      *ngFor="let item of menuItems" 
+      [routerLink]="item.route"
+      class="menu-item"
+      [class.active]="isActive(item.route)"
+      routerLinkActive="active">
+      {{ item.label }}
+    </a>
+  </nav>
+</aside>

@@ -1,0 +1,16 @@
+<div class="search-box">
+  <input
+    type="text"
+    class="search-input"
+    [placeholder]="placeholder"
+    [(ngModel)]="searchTerm"
+    (input)="onSearchChange()"
+  />
+  <button 
+    *ngIf="searchTerm" 
+    class="clear-button"
+    (click)="clearSearch()"
+    type="button">
+    ✕
+  </button>
+</div>

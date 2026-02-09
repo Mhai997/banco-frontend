@@ -1,0 +1,86 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>Cuentas</h2>
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      Nuevo
+    </button>
+  </div>
+
+  <app-validation-message
+    [show]="!!errorMessage"
+    [message]="errorMessage"
+    type="error">
+  </app-validation-message>
+
+  <app-validation-message
+    [show]="!!successMessage"
+    [message]="successMessage"
+    type="success">
+  </app-validation-message>
+
+  <div class="search-container">
+    <app-search-box
+      placeholder="Buscar cuenta por número, tipo o cliente..."
+      (searchChange)="onSearch($event)">
+    </app-search-box>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Número Cuenta</th>
+          <th>Tipo</th>
+          <th>Saldo Inicial</th>
+          <th>Saldo Actual</th>
+          <th>Cliente</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let cuenta of filteredCuentas" class="fade-in">
+          <td>{{ cuenta.numeroCuenta }}</td>
+          <td>{{ cuenta.tipoCuenta }}</td>
+          <td>{{ cuenta.saldoInicial | number:'1.2-2' }}</td>
+          <td>{{ cuenta.saldoActual | number:'1.2-2' }}</td>
+          <td>{{ cuenta.nombreCliente || '-' }}</td>
+          <td>
+            <span class="badge" [class.active]="cuenta.estado" [class.inactive]="!cuenta.estado">
+              {{ cuenta.estado ? 'Activa' : 'Inactiva' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-sm btn-secondary" (click)="openEditModal(cuenta)" title="Editar">
+                ✏️
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deleteCuenta(cuenta.id)" title="Eliminar">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filteredCuentas.length === 0 && !isLoading">
+          <td colspan="7" class="text-center">
+            {{ searchTerm ? 'No se encontraron resultados' : 'No hay cuentas registradas' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-loading-spinner [show]="isLoading" message="Cargando cuentas..."></app-loading-spinner>
+</div>
+
+<app-modal 
+  [isOpen]="isModalOpen" 
+  [title]="selectedCuenta ? 'Editar Cuenta' : 'Nueva Cuenta'"
+  (closeModal)="closeModal()"
+  size="medium">
+  <app-cuenta-form
+    [cuenta]="selectedCuenta"
+    (saved)="onCuentaSaved()"
+    (cancelled)="closeModal()">
+  </app-cuenta-form>
+</app-modal>

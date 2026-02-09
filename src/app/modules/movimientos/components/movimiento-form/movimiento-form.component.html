@@ -1,0 +1,91 @@
+<form [formGroup]="movimientoForm" (ngSubmit)="onSubmit()" class="form-container">
+  <app-validation-message
+    [show]="!!errorMessage"
+    [message]="errorMessage"
+    type="error">
+  </app-validation-message>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="fecha">Fecha *</label>
+      <input
+        type="date"
+        id="fecha"
+        formControlName="fecha"
+        class="form-control"
+        [class.error]="getFieldError('fecha')"
+      />
+      <span class="error-message" *ngIf="getFieldError('fecha')">
+        {{ getFieldError('fecha') }}
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label for="cuentaId">Cuenta *</label>
+      <select id="cuentaId" formControlName="cuentaId" class="form-control" [class.error]="getFieldError('cuentaId')">
+        <option value="">Seleccione una cuenta...</option>
+        <option *ngFor="let cuenta of cuentas" [value]="cuenta.id">
+          {{ cuenta.numeroCuenta }} - {{ cuenta.tipoCuenta }}
+        </option>
+      </select>
+      <span class="error-message" *ngIf="getFieldError('cuentaId')">
+        {{ getFieldError('cuentaId') }}
+      </span>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="tipoMovimiento">Tipo de Movimiento *</label>
+      <select id="tipoMovimiento" formControlName="tipoMovimiento" class="form-control" [class.error]="getFieldError('tipoMovimiento')">
+        <option value="">Seleccione...</option>
+        <option value="Depósito">Depósito</option>
+        <option value="Retiro">Retiro</option>
+        <option value="Transferencia">Transferencia</option>
+      </select>
+      <span class="error-message" *ngIf="getFieldError('tipoMovimiento')">
+        {{ getFieldError('tipoMovimiento') }}
+      </span>
+    </div>
+
+    <div class="form-group">
+      <label for="valor">Valor *</label>
+      <input
+        type="number"
+        id="valor"
+        formControlName="valor"
+        class="form-control"
+        [class.error]="getFieldError('valor')"
+        step="0.01"
+        placeholder="Positivo para depósito, negativo para retiro"
+      />
+      <span class="error-message" *ngIf="getFieldError('valor')">
+        {{ getFieldError('valor') }}
+      </span>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="saldo">Saldo Resultante *</label>
+    <input
+      type="number"
+      id="saldo"
+      formControlName="saldo"
+      class="form-control"
+      [class.error]="getFieldError('saldo')"
+      step="0.01"
+    />
+    <span class="error-message" *ngIf="getFieldError('saldo')">
+      {{ getFieldError('saldo') }}
+    </span>
+  </div>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="isSubmitting">
+      Cancelar
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+      {{ isSubmitting ? 'Guardando...' : 'Guardar' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,86 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>Movimientos</h2>
+    <button class="btn btn-primary" (click)="openCreateModal()">
+      Nuevo
+    </button>
+  </div>
+
+  <app-validation-message
+    [show]="!!errorMessage"
+    [message]="errorMessage"
+    type="error">
+  </app-validation-message>
+
+  <app-validation-message
+    [show]="!!successMessage"
+    [message]="successMessage"
+    type="success">
+  </app-validation-message>
+
+  <div class="search-container">
+    <app-search-box
+      placeholder="Buscar movimiento por cuenta o tipo..."
+      (searchChange)="onSearch($event)">
+    </app-search-box>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Cuenta</th>
+          <th>Tipo Movimiento</th>
+          <th>Valor</th>
+          <th>Saldo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let movimiento of filteredMovimientos" class="fade-in">
+          <td>{{ formatDate(movimiento.fecha) }}</td>
+          <td>{{ movimiento.numeroCuenta || '-' }}</td>
+          <td>
+            <span class="badge" [class.credito]="movimiento.valor > 0" [class.debito]="movimiento.valor < 0">
+              {{ movimiento.tipoMovimiento }}
+            </span>
+          </td>
+          <td [class.positive]="movimiento.valor > 0" [class.negative]="movimiento.valor < 0">
+            {{ movimiento.valor | number:'1.2-2' }}
+          </td>
+          <td>{{ movimiento.saldo | number:'1.2-2' }}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-sm btn-secondary" (click)="openEditModal(movimiento)" title="Editar">
+                ✏️
+              </button>
+              <button class="btn btn-sm btn-danger" (click)="deleteMovimiento(movimiento.id)" title="Eliminar">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filteredMovimientos.length === 0 && !isLoading">
+          <td colspan="6" class="text-center">
+            {{ searchTerm ? 'No se encontraron resultados' : 'No hay movimientos registrados' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-loading-spinner [show]="isLoading" message="Cargando movimientos..."></app-loading-spinner>
+</div>
+
+<app-modal 
+  [isOpen]="isModalOpen" 
+  [title]="selectedMovimiento ? 'Editar Movimiento' : 'Nuevo Movimiento'"
+  (closeModal)="closeModal()"
+  size="medium">
+  <app-movimiento-form
+    [movimiento]="selectedMovimiento"
+    (saved)="onMovimientoSaved()"
+    (cancelled)="closeModal()">
+  </app-movimiento-form>
+</app-modal>

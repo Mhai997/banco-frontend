@@ -1,0 +1,115 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2>Reportes</h2>
+    <button 
+      class="btn btn-primary" 
+      (click)="downloadPDF()"
+      [disabled]="filteredReportes.length === 0">
+      📄 Descargar PDF
+    </button>
+  </div>
+
+  <app-validation-message
+    [show]="!!errorMessage"
+    [message]="errorMessage"
+    type="error">
+  </app-validation-message>
+
+  <div class="filters-container">
+    <form [formGroup]="filterForm" class="filter-form">
+      <div class="filter-group">
+        <label for="clienteId">Cliente</label>
+        <select id="clienteId" formControlName="clienteId" class="form-control">
+          <option value="">Todos los clientes</option>
+          <option *ngFor="let cliente of clientes" [value]="cliente.id">
+            {{ cliente.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="fechaInicio">Fecha Inicio</label>
+        <input 
+          type="date" 
+          id="fechaInicio" 
+          formControlName="fechaInicio" 
+          class="form-control"
+        />
+      </div>
+
+      <div class="filter-group">
+        <label for="fechaFin">Fecha Fin</label>
+        <input 
+          type="date" 
+          id="fechaFin" 
+          formControlName="fechaFin" 
+          class="form-control"
+        />
+      </div>
+
+      <div class="filter-actions">
+        <button type="button" class="btn btn-secondary" (click)="loadReportes()">
+          🔍 Buscar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="search-container">
+    <app-search-box
+      placeholder="Buscar en reporte por cliente, cuenta o tipo..."
+      (searchChange)="onSearch($event)">
+    </app-search-box>
+  </div>
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Número Cuenta</th>
+          <th>Tipo</th>
+          <th>Saldo Inicial</th>
+          <th>Estado</th>
+          <th>Movimiento</th>
+          <th>Saldo Disponible</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let reporte of filteredReportes" class="fade-in">
+          <td>{{ formatDate(reporte.fecha) }}</td>
+          <td>{{ reporte.cliente }}</td>
+          <td>{{ reporte.numeroCuenta }}</td>
+          <td>{{ reporte.tipo }}</td>
+          <td class="text-right">{{ reporte.saldoInicial | number:'1.2-2' }}</td>
+          <td>
+            <span class="badge" [class.active]="reporte.estado" [class.inactive]="!reporte.estado">
+              {{ reporte.estado ? 'Activa' : 'Inactiva' }}
+            </span>
+          </td>
+          <td class="text-right" [class.positive]="reporte.movimiento > 0" [class.negative]="reporte.movimiento < 0">
+            {{ reporte.movimiento | number:'1.2-2' }}
+          </td>
+          <td class="text-right">{{ reporte.saldoDisponible | number:'1.2-2' }}</td>
+        </tr>
+        <tr *ngIf="filteredReportes.length === 0 && !isLoading">
+          <td colspan="8" class="text-center">
+            {{ searchTerm ? 'No se encontraron resultados' : 'No hay datos para mostrar' }}
+          </td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="filteredReportes.length > 0">
+        <tr class="totals-row">
+          <td colspan="4" class="text-right"><strong>Totales:</strong></td>
+          <td class="text-right"><strong>{{ getTotalSaldoInicial() | number:'1.2-2' }}</strong></td>
+          <td></td>
+          <td class="text-right"><strong>{{ getTotalMovimientos() | number:'1.2-2' }}</strong></td>
+          <td class="text-right"><strong>{{ getTotalSaldoDisponible() | number:'1.2-2' }}</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <app-loading-spinner [show]="isLoading" message="Generando reporte..."></app-loading-spinner>
+</div>
